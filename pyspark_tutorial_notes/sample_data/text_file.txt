@@ -1,0 +1,4 @@
+name	city	dept
+Asha	Delhi	IT
+Ravi	Mumbai	HR
+Mina	Pune	Finance
