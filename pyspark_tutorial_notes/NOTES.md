@@ -53,7 +53,7 @@ Here’s a simple PySpark example that reads a text line and counts the frequenc
 from pyspark import SparkContext
 
 sc = SparkContext("local", "WordCount")
-txt = "PySpark makes big data processing fast and easy with Python"
+txt = "Python PySpark makes big data processing fast and easy with Python PySpark"
 rdd = sc.parallelize([txt])
 
 counts = rdd.flatMap(lambda x: x.split()) \
@@ -839,6 +839,45 @@ if __name__ == "__main__":
   converted_df.printSchema()
   converted_df.show()
 ```
+
+Note: Inside `RDD_to_df`, use `df.toDF(schema)` instead of a global `rd_df`.
+
+**Method 3: Using createDataFrame() with StructType**
+When you want strict data types and nullability, build a `StructType` and pass it to `createDataFrame()`.
+
+Syntax:
+
+`schema = StructType([...])`
+`df = spark.createDataFrame(rdd, schema)`
+
+```python
+from pyspark.sql import SparkSession
+from pyspark.sql.types import StructType, StructField, StringType, IntegerType
+
+spark = SparkSession.builder.appName("rdd_to_df_schema").getOrCreate()
+sc = spark.sparkContext
+
+data = [("Uttar Pradesh", 122000, 89600, 12238),
+        ("Maharashtra", 454000, 380000, 67985),
+        ("Tamil Nadu", 115000, 102000, 13933)]
+rdd = sc.parallelize(data)
+
+schema = StructType([
+    StructField("State", StringType(), True),
+    StructField("Cases", IntegerType(), True),
+    StructField("Recovered", IntegerType(), True),
+    StructField("Deaths", IntegerType(), True)
+])
+
+df = spark.createDataFrame(rdd, schema)
+df.printSchema()
+df.show()
+```
+
+**Quick Comparison**
+- `toDF([...])`: fastest for renaming columns, Spark infers types.
+- `createDataFrame(rdd, schema)`: explicit types and nullability control.
+- `createDataFrame(list_of_rows, schema)`: simple for small in-memory datasets.
 
 **How to Add a New Column to a PySpark DataFrame**
 
